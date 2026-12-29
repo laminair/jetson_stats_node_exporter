@@ -193,8 +193,8 @@ load, memory, disks, network). Without node_exporter, those panels stay empty an
 rest works.
 
 Import it in Grafana (Dashboards → New → Import → upload the file) or provision it as a
-file. Pick the Prometheus data source, the job of this exporter, the node_exporter job
-and the host at the top. Hosts are matched by the `instance` label without the port, so
+file. Pick the Prometheus data source, the job of this exporter and the host at the top;
+the node_exporter job list only offers jobs with data for that host. Hosts are matched by the `instance` label without the port, so
 both default `host:9101`/`host:9100` targets and relabeled host names work:
 
 ```yaml
