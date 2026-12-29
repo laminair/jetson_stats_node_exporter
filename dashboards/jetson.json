@@ -65,27 +65,6 @@
         "hide": 0
       },
       {
-        "name": "node_job",
-        "label": "node_exporter job",
-        "type": "query",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "query": {
-          "query": "label_values(node_uname_info, job)",
-          "refId": "node_job",
-          "qryType": 1
-        },
-        "definition": "label_values(node_uname_info, job)",
-        "regex": "",
-        "refresh": 2,
-        "includeAll": false,
-        "multi": false,
-        "sort": 1,
-        "hide": 0
-      },
-      {
         "name": "host",
         "label": "Host",
         "type": "query",
@@ -100,6 +79,27 @@
         },
         "definition": "label_values(jetson_up{job=\"$jetson_job\"}, instance)",
         "regex": "/^(.+?)(?::\\d+)?$/",
+        "refresh": 2,
+        "includeAll": false,
+        "multi": false,
+        "sort": 1,
+        "hide": 0
+      },
+      {
+        "name": "node_job",
+        "label": "node_exporter job",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(node_uname_info{instance=~\"$host(:[0-9]+)?\"}, job)",
+          "refId": "node_job",
+          "qryType": 1
+        },
+        "definition": "label_values(node_uname_info{instance=~\"$host(:[0-9]+)?\"}, job)",
+        "regex": "",
         "refresh": 2,
         "includeAll": false,
         "multi": false,

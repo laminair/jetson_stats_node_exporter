@@ -38,7 +38,10 @@ def test_valid_dashboard():
     ids = [p["id"] for p in d["panels"]]
     assert len(ids) == len(set(ids))
     names = [v["name"] for v in d["templating"]["list"]]
-    assert names == ["datasource", "jetson_job", "node_job", "host"]
+    assert names == ["datasource", "jetson_job", "host", "node_job"]
+    variables = {v["name"]: v for v in d["templating"]["list"]}
+    # only node_exporter jobs of the selected host (otherwise the first job of any host is preselected)
+    assert "$host" in variables["node_job"]["definition"]
 
 
 def test_jetson_metrics_exist():
