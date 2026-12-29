@@ -7,6 +7,7 @@ intended change, regenerate and review the diff:
 """
 
 import os
+import re
 
 import pytest
 from helpers import FIXTURE_FILES, TESTS, fresh, load, render
@@ -15,6 +16,13 @@ from jetson_stats_node_exporter.collector import JetsonCollector
 from jetson_stats_node_exporter.legacy import LegacyCollector
 
 GOLDEN = TESTS / "golden"
+_VALUE = re.compile(r"^([^#].*) (\S+)$", re.MULTILINE)
+
+
+def normalise(text: str) -> str:
+    """Sample values as Python floats: prometheus-client versions format them
+    differently (0.21: 4.29e+011, later: 4.29e+11)."""
+    return _VALUE.sub(lambda m: f"{m[1]} {float(m[2])!r}", text)
 
 
 @pytest.mark.parametrize("fixture", sorted(FIXTURE_FILES))
@@ -25,4 +33,5 @@ def test_golden(fixture, collector, suffix):
     if os.environ.get("UPDATE_GOLDEN"):
         path.write_text(text)
     assert path.exists(), f"{path.name} missing: run with UPDATE_GOLDEN=1"
-    assert text == path.read_text(), f"output differs from {path.name} (UPDATE_GOLDEN=1 after review)"
+    expected = path.read_text()
+    assert normalise(text) == normalise(expected), f"output differs from {path.name} (UPDATE_GOLDEN=1 after review)"

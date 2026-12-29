@@ -6,6 +6,7 @@ import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 
@@ -22,7 +23,6 @@ def free_port() -> int:
 class Exporter:
     def __init__(self, args, env, port):
         self.port = port
-        self._output: str | None = None
         self.proc = subprocess.Popen(
             [sys.executable, "-m", "jetson_stats_node_exporter", *args],
             env=env,
@@ -31,6 +31,16 @@ class Exporter:
             stderr=subprocess.STDOUT,
             text=True,
         )
+        # read the output while the process runs, so tests can wait for a log line
+        self._lines: list[str] = []
+        self._reader = threading.Thread(target=self._read, daemon=True)
+        self._reader.start()
+
+    def _read(self) -> None:
+        assert self.proc.stdout is not None
+        with self.proc.stdout:
+            for line in self.proc.stdout:
+                self._lines.append(line)
 
     def metrics(self) -> str:
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/metrics", timeout=2) as r:
@@ -63,14 +73,19 @@ class Exporter:
         return self.proc.returncode
 
     def output(self) -> str:
-        """Everything the process printed; only once it has exited."""
-        if self.proc.poll() is None:
-            return ""
-        if self._output is None:
-            self._output = self.proc.stdout.read() if self.proc.stdout else ""
-            if self.proc.stdout:
-                self.proc.stdout.close()
-        return self._output
+        """What the process printed so far (everything, once it has exited)."""
+        if self.proc.poll() is not None:
+            self._reader.join(5)
+        return "".join(self._lines)
+
+    def wait_for_log(self, text: str, timeout: float = 15.0) -> str:
+        """Wait until the process has printed text; returns the output so far."""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if text in self.output():
+                return self.output()
+            time.sleep(0.1)
+        raise AssertionError(f"{text!r} not printed within {timeout}s:\n{self.output()}")
 
 
 @pytest.fixture

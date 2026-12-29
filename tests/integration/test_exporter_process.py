@@ -63,9 +63,9 @@ def test_without_any_jtop_service(exporter):
     exp = exporter("--reconnect-interval", "0.5", fake=False)
     text = exp.wait_for(lambda t: "jetson_up" in t)
     assert "jetson_up 0.0" in text
+    exp.wait_for_log("jtop connection failed")  # the jtop 7 import can take a moment
     assert exp.proc.poll() is None
     assert exp.stop() == 0
-    assert "jtop connection failed" in exp.output()
 
 
 def test_without_jetson_stats_installed(exporter, tmp_path):
@@ -75,8 +75,8 @@ def test_without_jetson_stats_installed(exporter, tmp_path):
     (hide / "__init__.py").write_text("raise ImportError(\"No module named 'jtop'\")\n")
     exp = exporter("--reconnect-interval", "0.5", fake=False, extra_path=str(hide.parent))
     assert "jetson_up 0.0" in exp.wait_for(lambda t: "jetson_up" in t)
+    exp.wait_for_log("jetson-stats is not installed")
     assert exp.stop() == 0
-    assert "jetson-stats is not installed" in exp.output()
 
 
 @pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGINT])
