@@ -209,12 +209,14 @@ jobs:
           digest=$(docker buildx imagetools inspect "${IMAGE}:${VERSION}-jtop${LINE}" --format '{{.Manifest.Digest}}')
           [ -n "${digest}" ] || { echo "::error::no registry digest"; exit 1; }
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
-          docker logout ghcr.io
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
-          push-to-registry: true
+          push-to-registry: true   # uses the docker login of the push step
+      - name: logout
+        if: always()
+        run: docker logout ghcr.io
 
   github-release:
     needs: [verify, publish-pypi, publish-image]
