@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Grafana dashboard template `dashboards/jetson.json` (this exporter plus node_exporter;
+  data source, jobs and host selectable), checked against the exported metrics in CI.
+
+### Changed
+- README: alert example no longer names a module family.
+
 ## 1.0.1
 
 ### Fixed

@@ -175,9 +175,36 @@ Useful alert expressions:
 - alert: JetsonNoData           # exporter runs, but jtop gives no (fresh) data
   expr: jetson_up == 0
   for: 5m
-- alert: JetsonHot              # Orin modules throttle at about 99 °C junction temperature
+- alert: JetsonHot              # check your module's thermal design guide for its throttle point
   expr: jetson_temperature_celsius{sensor="tj"} > 85
   for: 5m
+```
+
+## Grafana dashboard
+
+[`dashboards/jetson.json`](dashboards/jetson.json) shows one Jetson at a time: overview
+(jtop data, JetPack release, power mode, junction temperature, module power), GPU and
+CPU load and clocks, memory controller, shared memory and fragmentation, power rails,
+temperatures, fan, hardware engines, disk and network.
+
+It combines this exporter with the standard
+[node_exporter](https://github.com/prometheus/node_exporter) on the same device (CPU
+load, memory, disks, network). Without node_exporter, those panels stay empty and the
+rest works.
+
+Import it in Grafana (Dashboards → New → Import → upload the file) or provision it as a
+file. Pick the Prometheus data source, the job of this exporter, the node_exporter job
+and the host at the top. Hosts are matched by the `instance` label without the port, so
+both default `host:9101`/`host:9100` targets and relabeled host names work:
+
+```yaml
+scrape_configs:
+  - job_name: jetson
+    static_configs:
+      - targets: ["jetson.example:9101"]
+  - job_name: node
+    static_configs:
+      - targets: ["jetson.example:9100"]
 ```
 
 ## Metrics
@@ -281,6 +308,7 @@ readings in the formats of jetson-stats 7.x (JetPack 7) and 4.x (JetPack 6) from
 | `tests/unit` | every metric per fixture; robustness (each field of each fixture removed or replaced by a wrong type, one at a time); Prometheus naming conventions and `promtool check metrics` (if installed); README metrics table vs. exported metrics; golden files with the complete output; CLI, healthcheck, jtop connection handling |
 | `tests/compat` | `--legacy-metrics` against the unchanged 0.1.3 exporter (`tests/reference`) on the same readings: same series, values, types |
 | `tests/integration` | the exporter as a process: HTTP, changing values, jtop outage and recovery, missing jetson-stats, signals, port conflicts, invalid arguments |
+| `tests/unit/test_dashboard.py` | the Grafana dashboard: every `jetson_*` metric it queries is exported, every query is scoped to the selected job and host, no fixed data source |
 | `tests/docker` | the image: metadata, jtop version, healthcheck (incl. jtop outage, other port), `--rootfs`, read-only/non-root runtime, graceful stop |
 
 Golden files: after an intended change of the output, regenerate them and review the diff:
