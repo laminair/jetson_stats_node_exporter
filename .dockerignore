@@ -6,3 +6,4 @@ build
 tests
 **/__pycache__
 *.egg-info
+dashboards
