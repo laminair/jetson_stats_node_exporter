@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+- Docker image: jetson-stats' library detection crashed with a traceback in the log
+  (`No such file or directory: 'which'`); the distroless image now has a minimal `which`.
+  Metrics were not affected.
+- Release workflow: container images get their build provenance attestation (missing
+  for 1.0.0).
+
+### Changed
+- Build requirement setuptools `>=84.2.1`.
+
 ## 1.0.0
 
 Support for JetPack 7 (L4T R38/R39, Ubuntu 24.04) and a rework of the exporter.

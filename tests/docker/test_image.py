@@ -192,6 +192,16 @@ def test_no_shell_or_package_manager():
     assert docker("run", "--rm", "--entrypoint", "sh", IMAGE, "-c", "true", check=False).returncode != 0
 
 
+def test_which_for_jetson_stats():
+    """jetson-stats runs `which nvcc` and crashes its library loader if `which` is missing."""
+    assert docker("run", "--rm", "--entrypoint", "which", IMAGE, "nvcc", check=False).returncode == 1
+    r = docker("run", "--rm", "--entrypoint", "which", IMAGE, "python3")
+    assert r.stdout.strip().endswith("/python3")
+    script = "import jtop.core.jetson_libraries as m; print(repr(m.get_cuda()))"
+    r = docker("run", "--rm", "--entrypoint", "python3", IMAGE, "-c", script)
+    assert "Traceback" not in r.stderr
+
+
 def test_runs_as_non_root_by_default():
     r = docker("run", "--rm", "--entrypoint", "python3", IMAGE, "-c", "import os; print(os.getuid())")
     assert r.stdout.strip() != "0"

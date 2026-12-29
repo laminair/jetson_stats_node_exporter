@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jetson-stats-node-exporter"
-version = "1.0.0"
+version = "1.0.1"
 description = "Prometheus exporter for NVIDIA Jetson devices (JetPack 6 and 7) based on jetson-stats (jtop)"
 readme = "README.md"
 authors = [{ name = "Herbert Woisetschläger", email = "herbert.woisetschlaeger@tum.de" }]
