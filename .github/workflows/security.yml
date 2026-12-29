@@ -1,0 +1,93 @@
+name: Security
+
+# CVE scanning with Trivy:
+# - dependencies: uv.lock (the Python packages the exporter and its tests pull in)
+# - published images: every jtop line on ghcr.io, daily, so new CVEs in released images
+#   show up without a code change
+# Findings go to the repository's Security tab (code scanning). The run fails when a
+# critical or high vulnerability with an available fix is found, which notifies the
+# maintainers; the fix is a dependency/base image update and a patch release.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 4 * * *"   # daily
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256: fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595   # Linux-ARM64
+  # SARIF can only be uploaded with write access (not from pull requests of forks)
+  UPLOAD: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/trivy
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          sha256: ${{ env.TRIVY_SHA256 }}
+      - name: scan uv.lock (report)
+        run: trivy fs --scanners vuln --format sarif --output trivy-deps.sarif .
+      - if: env.UPLOAD == 'true'
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy-deps.sarif
+          category: trivy-dependencies
+      - name: critical/high with a fix available
+        run: trivy fs --scanners vuln --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed .
+
+  published-images:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ["4.3", "7.2", "7.3"]
+    name: published image (jtop ${{ matrix.line }})
+    env:
+      REF: ghcr.io/laminair/jetson-stats-node-exporter:jtop${{ matrix.line }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: published yet?
+        id: exists
+        run: |
+          if docker manifest inspect "${REF}" > /dev/null 2>&1; then echo "yes=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::${REF} is not published (yet), nothing to scan"; fi
+      - if: steps.exists.outputs.yes
+        uses: ./.github/actions/trivy
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          sha256: ${{ env.TRIVY_SHA256 }}
+      - name: scan (report)
+        if: steps.exists.outputs.yes
+        run: trivy image --scanners vuln --format sarif --output trivy-image.sarif "${REF}"
+      - if: steps.exists.outputs.yes
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image-jtop${{ matrix.line }}
+      - name: critical/high with a fix available
+        if: steps.exists.outputs.yes
+        run: trivy image --scanners vuln --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed "${REF}"

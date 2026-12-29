@@ -84,33 +84,57 @@ curl -s localhost:9101/metrics | grep jetson_up    # jetson_up 1.0
 
 ### Run with Docker
 
-The image must contain the same jtop version as the host, so build it on the device:
+Ready-made images for arm64 are on GitHub's registry. jtop connects only when its client
+and service share the major.minor version, so pick the tag for the host's jetson-stats
+(`jtop --version`):
+
+| `jtop --version` | Image |
+|---|---|
+| 7.3.x | `ghcr.io/laminair/jetson-stats-node-exporter:jtop7.3` (also `latest`) |
+| 7.2.x | `ghcr.io/laminair/jetson-stats-node-exporter:jtop7.2` |
+| 4.3.x (JetPack 6 default) | `ghcr.io/laminair/jetson-stats-node-exporter:jtop4.3` |
+
+Tags: `<version>-jtop<line>` (e.g. `1.0.0-jtop7.3`) is fixed, `1.0-jtop7.3` follows patch
+releases, `jtop7.3` always the newest release. The images are distroless (Python only,
+no shell) and run as a non-root user; releases carry build provenance
+(`gh attestation verify oci://ghcr.io/laminair/jetson-stats-node-exporter:jtop7.3 --owner laminair`)
+and an SBOM on the GitHub release.
 
 ```bash
-git clone https://github.com/laminair/jetson_stats_node_exporter.git
-cd jetson_stats_node_exporter
-docker build --build-arg JTOP_VERSION=$(jtop --version | cut -d' ' -f2) -t jetson-stats-node-exporter .
 docker run -d --name jetson-stats-node-exporter --restart unless-stopped \
+    --group-add "$(getent group jtop | cut -d: -f3)" \
     -p 9101:9101 -v /run/jtop.sock:/run/jtop.sock -v /:/host:ro \
-    jetson-stats-node-exporter --rootfs /host
+    ghcr.io/laminair/jetson-stats-node-exporter:jtop7.3 --rootfs /host
 ```
 
-docker compose:
+The container runs as a non-root user and reaches the jtop socket (`/run/jtop.sock`,
+mode 0660, group `jtop`) through `--group-add` with the numeric id of the host's `jtop`
+group. Without it the log says "no access to the jtop socket".
+
+docker compose (`JTOP_GID=$(getent group jtop | cut -d: -f3) docker compose up -d`, or put
+the number into `.env`):
 
 ```yaml
 services:
   jetson-stats-node-exporter:
-    build:
-      context: ./jetson_stats_node_exporter
-      args:
-        JTOP_VERSION: "7.3.0"   # output of: jtop --version
+    image: ghcr.io/laminair/jetson-stats-node-exporter:jtop7.3   # match: jtop --version
     restart: unless-stopped
+    group_add:
+      - "${JTOP_GID:?numeric id of the host's jtop group}"
     ports:
       - "9101:9101"
     volumes:
       - /run/jtop.sock:/run/jtop.sock
       - /:/host:ro
     command: ["--rootfs", "/host"]
+```
+
+For any other jetson-stats version, build the image on the device:
+
+```bash
+git clone https://github.com/laminair/jetson_stats_node_exporter.git
+cd jetson_stats_node_exporter
+docker build --build-arg JTOP_VERSION=$(jtop --version | cut -d' ' -f2) -t jetson-stats-node-exporter .
 ```
 
 `-v /:/host:ro` with `--rootfs /host` makes the disk metrics describe the host's root
@@ -265,7 +289,7 @@ Golden files: after an intended change of the output, regenerate them and review
 UPDATE_GOLDEN=1 uv run pytest tests/unit/test_golden.py && git diff tests/golden
 ```
 
-Docker tests (run in CI for jetson-stats 4.3.2 and 7.3.0):
+Docker tests (run in CI for jetson-stats 4.3.2, 7.2.2 and 7.3.0):
 
 ```bash
 docker build --build-arg JTOP_VERSION=7.3.0 -t jsne:test .
@@ -275,6 +299,21 @@ JSNE_IMAGE=jsne:test JSNE_JTOP_VERSION=7.3.0 uv run pytest -m docker
 CI (`.github/workflows/ci.yml`) also runs the suite on Python 3.10 to 3.13 and with the
 oldest supported dependencies, checks the package, installs the exporter with
 jetson-stats 4.3.2, 7.2.2, 7.3.0 and the latest release, and scans the image.
+`.github/workflows/security.yml` scans the locked dependencies and the published images
+with Trivy every day (results in the Security tab).
+
+Releases (`.github/workflows/release.yml`): bump `version` in `pyproject.toml`, add a
+`## X.Y.Z` section to `CHANGELOG.md`, merge, then push a signed tag on master:
+
+```bash
+git tag -s v1.0.1 -m v1.0.1 && git push origin v1.0.1
+```
+
+The workflow checks the tag (signed, on master, matches the version), runs the whole CI
+suite, builds and tests the package and the three images, blocks on critical/high
+vulnerabilities with a fix available, and after approval in the `release` environment
+publishes to PyPI and ghcr.io and creates the GitHub release with the changelog section,
+the package files and the SBOMs.
 
 To capture a new fixture on a device, store the dict returned by
 `jetson_stats_node_exporter.source.take_snapshot()` as JSON; remove serial numbers and

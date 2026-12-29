@@ -5,6 +5,7 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+  workflow_call:       # the release workflow runs the whole suite first
   schedule:
     - cron: "17 5 * * 1"   # weekly: catches new jetson-stats / dependency releases
 
@@ -20,6 +21,8 @@ env:
   PROMETHEUS_SHA256: 9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427   # linux-amd64
   HADOLINT_VERSION: "2.16.1"
   HADOLINT_SHA256: a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244     # linux-x86_64
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8   # linux_amd64
   TRIVY_VERSION: "0.77.0"
   TRIVY_SHA256: fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595        # Linux-ARM64
 
@@ -45,6 +48,12 @@ jobs:
           echo "${HADOLINT_SHA256}  /tmp/hadolint" | sha256sum -c -
           chmod +x /tmp/hadolint
           /tmp/hadolint Dockerfile
+      - name: actionlint (workflows)
+        run: |
+          curl -sSfL -o /tmp/actionlint.tgz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  /tmp/actionlint.tgz" | sha256sum -c -
+          tar xzf /tmp/actionlint.tgz -C /tmp actionlint
+          /tmp/actionlint -color
 
   test:
     runs-on: ubuntu-latest
@@ -176,7 +185,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        jtop: ["4.3.2", "7.3.0"]
+        jtop: ["4.3.2", "7.2.2", "7.3.0"]   # the jtop lines the release publishes
     name: docker (jtop ${{ matrix.jtop }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -191,9 +200,9 @@ jobs:
           JSNE_IMAGE: jsne:ci
           JSNE_JTOP_VERSION: ${{ matrix.jtop }}
         run: uv run pytest -m docker -v -rs
-      - name: vulnerability scan (critical, fixable)
-        run: |
-          curl -sSfL -o /tmp/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-ARM64.tar.gz"
-          echo "${TRIVY_SHA256}  /tmp/trivy.tgz" | sha256sum -c -
-          tar xzf /tmp/trivy.tgz -C /tmp trivy
-          /tmp/trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed --scanners vuln jsne:ci
+      - uses: ./.github/actions/trivy
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          sha256: ${{ env.TRIVY_SHA256 }}
+      - name: vulnerability scan (critical/high with a fix available)
+        run: trivy image --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed --scanners vuln jsne:ci

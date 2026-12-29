@@ -69,6 +69,12 @@ def take_snapshot(jetson: Any, rootfs: str = "/") -> dict[str, Any]:
     return snap
 
 
+PERMISSION_HINT = (
+    "no access to the jtop socket (/run/jtop.sock, group jtop): run the exporter in the jtop group; "
+    'in Docker add --group-add "$(getent group jtop | cut -d: -f3)"'
+)
+
+
 class JtopSource:
     """Runs jtop in a thread and reconnects when the jtop service restarts."""
 
@@ -104,4 +110,6 @@ class JtopSource:
                             self._snapshot = snap
             except Exception as exc:
                 log.warning("jtop connection failed: %s (retry in %.0fs)", exc, self.retry)
+                if "can't access" in str(exc) or isinstance(exc, PermissionError):
+                    log.warning(PERMISSION_HINT)
             time.sleep(self.retry)

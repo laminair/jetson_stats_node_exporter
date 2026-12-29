@@ -148,7 +148,8 @@ def up(text):
 def test_metadata():
     info = json.loads(docker("image", "inspect", IMAGE).stdout)[0]
     cfg = info["Config"]
-    assert cfg["Entrypoint"] == ["jetson-stats-node-exporter"]
+    assert cfg["Entrypoint"] == ["python3", "-m", "jetson_stats_node_exporter"]
+    assert cfg["User"] not in ("", "0", "root", "0:0"), "image must not run as root by default"
     assert "9101/tcp" in cfg["ExposedPorts"]
     assert cfg["Healthcheck"]["Test"] == ["CMD", "python3", "-m", "jetson_stats_node_exporter.healthcheck"]
     assert cfg["Labels"]["org.opencontainers.image.licenses"] == "AGPL-3.0-only"
@@ -182,9 +183,23 @@ def test_no_build_leftovers():
     assert r.stdout.split() == ["False", "None", "/"]
 
 
+def test_no_shell_or_package_manager():
+    """Distroless: Python only, nothing to run commands with."""
+    tools = ("sh", "bash", "busybox", "apt", "apt-get", "pip", "pip3")
+    script = f"import shutil; print([t for t in {tools!r} if shutil.which(t)])"
+    r = docker("run", "--rm", "--entrypoint", "python3", IMAGE, "-c", script)
+    assert r.stdout.strip() == "[]"
+    assert docker("run", "--rm", "--entrypoint", "sh", IMAGE, "-c", "true", check=False).returncode != 0
+
+
+def test_runs_as_non_root_by_default():
+    r = docker("run", "--rm", "--entrypoint", "python3", IMAGE, "-c", "import os; print(os.getuid())")
+    assert r.stdout.strip() != "0"
+
+
 def test_image_size():
     size = json.loads(docker("image", "inspect", IMAGE).stdout)[0]["Size"]
-    assert size < 250 * 1024 * 1024, f"{size / 1e6:.0f} MB"
+    assert size < 120 * 1024 * 1024, f"{size / 1e6:.0f} MB"
 
 
 # --- running --------------------------------------------------------------------------

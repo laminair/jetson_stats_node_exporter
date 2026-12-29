@@ -1,0 +1,22 @@
+name: install trivy
+description: Install a pinned, checksum-verified Trivy (Linux arm64) to /usr/local/bin
+inputs:
+  version:
+    description: Trivy version
+    required: true
+  sha256:
+    description: sha256 of trivy_<version>_Linux-ARM64.tar.gz
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SHA256: ${{ inputs.sha256 }}
+      run: |
+        [ "$(uname -m)" = aarch64 ] || { echo "::error::run this on an arm64 runner"; exit 1; }
+        curl -sSfL -o /tmp/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${VERSION}/trivy_${VERSION}_Linux-ARM64.tar.gz"
+        echo "${SHA256}  /tmp/trivy.tgz" | sha256sum -c -
+        sudo tar xzf /tmp/trivy.tgz -C /usr/local/bin trivy
+        trivy --version

@@ -35,8 +35,13 @@ Support for JetPack 7 (L4T R38/R39, Ubuntu 24.04) and a rework of the exporter.
   is accepted but ignored (it never had an effect).
 - Installable command `jetson-stats-node-exporter` (`python3 -m jetson_stats_node_exporter`
   still works).
-- Docker image builds from the local source into a virtualenv; `JTOP_VERSION` build
-  argument (4.3.2 for JetPack 6 hosts); no gcc/curl.
+- ⚠️ Docker: ready-made arm64 images on `ghcr.io/laminair/jetson-stats-node-exporter`,
+  one per jtop line (`jtop4.3`, `jtop7.2`, `jtop7.3`; jtop needs the same major.minor
+  on client and service). The image is distroless (Python only, no shell or package
+  manager) and runs as a non-root user by default: give it the host's `jtop` group with
+  `--group-add "$(getent group jtop | cut -d: -f3)"`. The `JTOP_VERSION` build argument
+  still builds for any other jetson-stats version.
+- A clear hint in the log when the jtop socket is not accessible.
 - Dependencies: removed `schedule` and `psutil`; prometheus-client `>=0.21`.
 - `--reconnect-interval`; a clear error when the port is taken or jetson-stats is missing.
 - Container healthcheck follows `--port`/`--listen-address`
@@ -47,3 +52,7 @@ Support for JetPack 7 (L4T R38/R39, Ubuntu 24.04) and a rework of the exporter.
   exporter, process and Docker image tests. CI: lint (ruff, mypy, hadolint), Python
   3.10-3.13, oldest dependencies, packaging, jetson-stats 4.3.2/7.2.2/7.3.0/latest,
   Docker on arm64 with vulnerability scan; Dependabot.
+- Release automation: a signed `vX.Y.Z` tag runs the full suite, then publishes to PyPI
+  (trusted publishing with attestations) and the images to ghcr.io (with build
+  provenance and an SBOM per image), after approval. Daily Trivy scans of the
+  dependencies and the published images report to the Security tab.

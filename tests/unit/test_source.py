@@ -109,3 +109,29 @@ def test_thread_is_daemon():
 @pytest.mark.parametrize("retry", [0.05])
 def test_retry_is_configurable(retry):
     assert JtopSource(retry=retry).retry == retry
+
+
+@pytest.mark.parametrize(
+    "error",
+    [fake.JtopException("I can't access jtop.service.\nPlease logout or reboot this board."), PermissionError(13, "x")],
+)
+def test_no_socket_access_logs_a_hint(fake_jtop, monkeypatch, caplog, error):
+    """jtop's own message ("logout or reboot") does not help in a container."""
+    fake_jtop(tick=0.01)
+
+    def denied(self):
+        raise error
+
+    monkeypatch.setattr(fake.jtop, "start", denied)
+    with caplog.at_level("WARNING", logger="jetson_stats_node_exporter"):
+        JtopSource(interval=0.5, retry=0.05).start()
+        assert wait_for(lambda: "--group-add" in caplog.text)
+    assert "jtop connection failed" in caplog.text
+
+
+def test_other_errors_log_no_permission_hint(fake_jtop, caplog):
+    fake_jtop(tick=0.01).touch()  # service down
+    with caplog.at_level("WARNING", logger="jetson_stats_node_exporter"):
+        JtopSource(interval=0.5, retry=0.05).start()
+        assert wait_for(lambda: "jtop connection failed" in caplog.text)
+    assert "--group-add" not in caplog.text
