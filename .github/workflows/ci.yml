@@ -1,0 +1,199 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"   # weekly: catches new jetson-stats / dependency releases
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROMETHEUS_VERSION: "3.17.0"
+  PROMETHEUS_SHA256: 9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427   # linux-amd64
+  HADOLINT_VERSION: "2.16.1"
+  HADOLINT_SHA256: a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244     # linux-x86_64
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256: fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595        # Linux-ARM64
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: ruff
+        run: uv run ruff check --output-format=github .
+      - name: ruff format
+        run: uv run ruff format --check .
+      - name: mypy
+        run: uv run mypy
+      - name: hadolint (Dockerfile)
+        run: |
+          curl -sSfL -o /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          echo "${HADOLINT_SHA256}  /tmp/hadolint" | sha256sum -c -
+          chmod +x /tmp/hadolint
+          /tmp/hadolint Dockerfile
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # JetPack 6 = Ubuntu 22.04 (3.10), JetPack 7 = Ubuntu 24.04 (3.12)
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - name: promtool (metrics linter)
+        run: |
+          f="prometheus-${PROMETHEUS_VERSION}.linux-amd64"
+          curl -sSfL -o /tmp/prom.tgz "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/${f}.tar.gz"
+          echo "${PROMETHEUS_SHA256}  /tmp/prom.tgz" | sha256sum -c -
+          tar xzf /tmp/prom.tgz -C /tmp "${f}/promtool"
+          echo "/tmp/${f}" >> "$GITHUB_PATH"
+      - name: unit, compatibility and integration tests (coverage >= 95%, nothing skipped)
+        shell: bash   # -eo pipefail: a failing pytest fails the step despite tee
+        run: |
+          uv run pytest -m "not docker" -rs --cov --cov-report=term-missing --cov-report=xml | tee /tmp/out.txt
+          if grep -E "^SKIPPED" /tmp/out.txt; then echo "::error::tests were skipped"; exit 1; fi
+      - if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage.xml
+
+  min-deps:
+    # Oldest supported versions: Python 3.10 (JetPack 6) and prometheus-client 0.21.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.10"
+      - run: |
+          uv venv
+          uv pip install --no-deps -e .
+          uv pip install "prometheus-client==0.21.0" pytest psutil
+          .venv/bin/python -c "import prometheus_client, importlib.metadata as m; print('prometheus-client', m.version('prometheus-client'))"
+          .venv/bin/pytest -m "not docker" -q
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv build
+      - name: metadata (twine)
+        run: uvx twine check --strict dist/*
+      - name: wheel contents
+        run: |
+          unzip -l dist/*.whl | tee /tmp/wheel.txt
+          grep -q "jetson_stats_node_exporter/healthcheck.py" /tmp/wheel.txt
+          ! grep -qE " tests/|fixtures|reference" /tmp/wheel.txt
+      - name: install the wheel into a clean environment
+        run: |
+          python3 -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+          test "$(/tmp/clean/bin/jetson-stats-node-exporter --version)" = "jetson-stats-node-exporter ${version}"
+          /tmp/clean/bin/python -m jetson_stats_node_exporter --help >/dev/null
+          /tmp/clean/bin/python -m jetson_stats_node_exporter.healthcheck && exit 1 || echo "healthcheck fails without exporter: ok"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+
+  jtop-compat:
+    # The exporter with the jetson-stats release of each JetPack line, installed the way
+    # users do (4.3.2 is a source package; as root inside a virtualenv it installs only
+    # the client). Checks the jtop API the exporter uses and runs the process tests with
+    # the real client (no jtop service on the runner: jetson_up 0, no crash).
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { jtop: "4.3.2", python: "3.10", label: "JetPack 6" }
+          - { jtop: "7.2.2", python: "3.12", label: "JetPack 7 minimum" }
+          - { jtop: "7.3.0", python: "3.12", label: "JetPack 7" }
+          - { jtop: "", python: "3.12", label: "latest release" }
+    name: jtop ${{ matrix.jtop || 'latest' }} (${{ matrix.label }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: install
+        run: |
+          python -m venv /tmp/venv
+          spec="jetson-stats${{ matrix.jtop && format('=={0}', matrix.jtop) || '' }}"
+          sudo /tmp/venv/bin/pip install "$spec" . pytest psutil
+      - run: /tmp/venv/bin/jetson-stats-node-exporter --version
+      - name: jtop API used by the exporter
+        run: |
+          /tmp/venv/bin/python - <<'PY'
+          import inspect
+          import jtop
+          from jtop import jtop as client
+          print("jtop", jtop.__version__)
+          expected = "${{ matrix.jtop }}"
+          assert not expected or jtop.__version__ == expected, jtop.__version__
+          used = ["board", "cpu", "gpu", "memory", "power", "temperature", "fan", "engine",
+                  "nvpmodel", "jetson_clocks", "uptime", "ok", "start", "close"]
+          missing = [a for a in used if not hasattr(client, a)]
+          assert not missing, missing
+          assert "interval" in inspect.signature(client.__init__).parameters
+          for name in ("__enter__", "__exit__"):
+              assert hasattr(client, name), name
+          PY
+      - name: process tests with the real jtop client
+        run: /tmp/venv/bin/python -m pytest -p no:cacheprovider -q tests/integration -k "without_any_jtop_service or version_and_help or invalid_arguments"
+
+  docker:
+    runs-on: ubuntu-24.04-arm   # Jetsons are arm64
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        jtop: ["4.3.2", "7.3.0"]
+    name: docker (jtop ${{ matrix.jtop }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: build
+        run: docker build --build-arg JTOP_VERSION=${{ matrix.jtop }} -t jsne:ci .
+      - run: uv sync --locked
+      - name: container tests
+        env:
+          JSNE_IMAGE: jsne:ci
+          JSNE_JTOP_VERSION: ${{ matrix.jtop }}
+        run: uv run pytest -m docker -v -rs
+      - name: vulnerability scan (critical, fixable)
+        run: |
+          curl -sSfL -o /tmp/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-ARM64.tar.gz"
+          echo "${TRIVY_SHA256}  /tmp/trivy.tgz" | sha256sum -c -
+          tar xzf /tmp/trivy.tgz -C /tmp trivy
+          /tmp/trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed --scanners vuln jsne:ci

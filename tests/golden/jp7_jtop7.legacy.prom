@@ -1,0 +1,101 @@
+# HELP cpu_Hz CPU Statistics from Jetson Stats (ARMv8 Processor rev 1 (v8l))
+# TYPE cpu_Hz gauge
+cpu_Hz{core="0",statistic="freq"} 800000.0
+cpu_Hz{core="0",statistic="min_freq"} 800000.0
+cpu_Hz{core="0",statistic="max_freq"} 2e+06
+cpu_Hz{core="0",statistic="val"} 96.0
+cpu_Hz{core="1",statistic="freq"} 800000.0
+cpu_Hz{core="1",statistic="min_freq"} 800000.0
+cpu_Hz{core="1",statistic="max_freq"} 2e+06
+cpu_Hz{core="1",statistic="val"} 98.5
+cpu_Hz{core="2",statistic="freq"} 800000.0
+cpu_Hz{core="2",statistic="min_freq"} 800000.0
+cpu_Hz{core="2",statistic="max_freq"} 2e+06
+cpu_Hz{core="2",statistic="val"} 97.0
+cpu_Hz{core="3",statistic="freq"} 800000.0
+cpu_Hz{core="3",statistic="min_freq"} 800000.0
+cpu_Hz{core="3",statistic="max_freq"} 2e+06
+cpu_Hz{core="3",statistic="val"} 99.0
+cpu_Hz{core="4",statistic="freq"} 800000.0
+cpu_Hz{core="4",statistic="min_freq"} 800000.0
+cpu_Hz{core="4",statistic="max_freq"} 2e+06
+cpu_Hz{core="4",statistic="val"} 100.0
+cpu_Hz{core="5",statistic="freq"} 800000.0
+cpu_Hz{core="5",statistic="min_freq"} 800000.0
+cpu_Hz{core="5",statistic="max_freq"} 2e+06
+cpu_Hz{core="5",statistic="val"} 95.5
+cpu_Hz{core="6",statistic="freq"} 800000.0
+cpu_Hz{core="6",statistic="min_freq"} 800000.0
+cpu_Hz{core="6",statistic="max_freq"} 2e+06
+cpu_Hz{core="6",statistic="val"} 99.5
+cpu_Hz{core="7",statistic="freq"} 800000.0
+cpu_Hz{core="7",statistic="min_freq"} 800000.0
+cpu_Hz{core="7",statistic="max_freq"} 2e+06
+cpu_Hz{core="7",statistic="val"} 98.0
+# HELP gpu_utilization_percentage_Hz GPU Statistics from Jetson Stats
+# TYPE gpu_utilization_percentage_Hz gauge
+gpu_utilization_percentage_Hz{nvidia_gpu="freq",statistic="gpu"} 300000.0
+gpu_utilization_percentage_Hz{nvidia_gpu="min_freq",statistic="gpu"} 300000.0
+gpu_utilization_percentage_Hz{nvidia_gpu="max_freq",statistic="gpu"} 1e+06
+# HELP ram_kB Memory Statistics from Jetson Stats (unit: kB)
+# TYPE ram_kB gauge
+ram_kB{statistic="total"} 3e+07
+ram_kB{statistic="used"} 2e+06
+ram_kB{statistic="buffers"} 100000.0
+ram_kB{statistic="cached"} 1.9e+06
+ram_kB{statistic="lfb"} 5000.0
+ram_kB{statistic="free"} 2.6e+07
+# HELP gpuram_kB Video Memory Statistics from Jetson Stats
+# TYPE gpuram_kB gauge
+gpuram_kB{nvidia_gpu="mem",statistic="gpu"} 0.0
+# HELP swap_kB Swap Statistics from Jetson Stats
+# TYPE swap_kB gauge
+swap_kB{statistic="total"} 4e+06
+swap_kB{statistic="used"} 0.0
+swap_kB{statistic="cached"} 0.0
+# HELP emc_Hz EMC Statistics from Jetson Stats
+# TYPE emc_Hz gauge
+emc_Hz{statistic="total"} 3e+06
+emc_Hz{statistic="used"} 3e+06
+emc_Hz{statistic="cached"} 200000.0
+# HELP temperature_C Temperature Statistics from Jetson Stats (unit: °C)
+# TYPE temperature_C gauge
+temperature_C{statistic="cpu"} 45.0
+temperature_C{statistic="gpu"} 41.5
+temperature_C{statistic="nvme Composite"} 40.0
+temperature_C{statistic="nvme Sensor 1"} 40.0
+temperature_C{statistic="nvme Sensor 2"} 50.0
+temperature_C{statistic="soc0"} 42.0
+temperature_C{statistic="soc1"} 42.5
+temperature_C{statistic="soc2"} 43.0
+temperature_C{statistic="tj"} 45.5
+# HELP integrated_power Power Statistics from internal power sensors (unit: mW/mV/mA)
+# TYPE integrated_power gauge
+integrated_power{machine_part="VDD_CPU_GPU_CV",statistic="voltage"} 5000.0
+integrated_power{machine_part="VDD_CPU_GPU_CV",statistic="current"} 150.0
+integrated_power{machine_part="VDD_CPU_GPU_CV",statistic="critical"} 32760.0
+integrated_power{machine_part="VDD_CPU_GPU_CV",statistic="power"} 750.0
+integrated_power{machine_part="VDD_CPU_GPU_CV",statistic="avg_power"} 750.0
+integrated_power{machine_part="VDD_IN",statistic="voltage"} 5000.0
+integrated_power{machine_part="VDD_IN",statistic="current"} 900.0
+integrated_power{machine_part="VDD_IN",statistic="critical"} 32760.0
+integrated_power{machine_part="VDD_IN",statistic="power"} 4500.0
+integrated_power{machine_part="VDD_IN",statistic="avg_power"} 4500.0
+integrated_power{machine_part="VDD_SOC",statistic="voltage"} 5000.0
+integrated_power{machine_part="VDD_SOC",statistic="current"} 250.0
+integrated_power{machine_part="VDD_SOC",statistic="critical"} 32760.0
+integrated_power{machine_part="VDD_SOC",statistic="power"} 1250.0
+integrated_power{machine_part="VDD_SOC",statistic="avg_power"} 1250.0
+# HELP integrated_power_mW Power Statistics from internal power sensors (unit: mW)
+# TYPE integrated_power_mW gauge
+integrated_power_mW{statistic="power"} 6500.0
+integrated_power_mW{statistic="avg_power"} 6500.0
+# HELP disk_GB Local Storage Statistics from Jetson Stats (unit: GB)
+# TYPE disk_GB gauge
+disk_GB{mountpoint="total"} 429.4967296
+disk_GB{mountpoint="used"} 32.21225472
+disk_GB{mountpoint="free"} 375.8096384
+disk_GB{mountpoint="percent"} 7.9
+# HELP uptime_s Machine Uptime Statistics from Jetson Stats
+# TYPE uptime_s gauge
+uptime_s{statistic="alive"} 5000.0
