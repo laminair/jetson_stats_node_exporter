@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+"""Minimal `which` for the distroless image (it has no shell utilities).
+
+jetson-stats runs `which nvcc` when it loads the board's libraries and does not
+handle a missing `which`: without this, its loader thread dies with a traceback.
+"""
+
+import shutil
+import sys
+
+names = sys.argv[1:]
+found = [path for path in map(shutil.which, names) if path]
+if found:
+    print("\n".join(found))
+sys.exit(0 if names and len(found) == len(names) else 1)

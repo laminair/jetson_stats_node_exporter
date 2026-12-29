@@ -38,6 +38,8 @@ FROM gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac2
 ARG JTOP_VERSION=7.3.0
 # Debian's python3 reads /usr/lib/python3/dist-packages; PYTHONPATH stays free for users.
 COPY --from=build /out/dist-packages /usr/lib/python3/dist-packages
+# jetson-stats calls `which` (see the file); a tiny Python version, still no shell.
+COPY --chmod=0755 docker/which /usr/local/bin/which
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
