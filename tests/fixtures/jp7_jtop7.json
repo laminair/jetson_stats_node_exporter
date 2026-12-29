@@ -1,0 +1,482 @@
+{
+ "_comment": "JetPack 7.2.2 reading in the format of jetson-stats 7.3.0 (idle, MAXN). Board identifiers are placeholders and serial numbers are removed.",
+ "board": {
+  "cpu": {
+   "Architecture": "aarch64",
+   "Model": "ARMv8 Processor (test fixture)"
+  },
+  "hardware": {
+   "CUDA Arch BIN": "8.7",
+   "Jetpack": "7.2.2",
+   "L4T": "39.2.2",
+   "Model": "NVIDIA Jetson (test fixture)",
+   "Module": "NVIDIA Jetson module (test fixture)",
+   "SoC": "tegra234"
+  },
+  "libraries": {
+   "CUDA": "13.2.86",
+   "OpenCV": "4.8.0",
+   "OpenCV-Cuda": false,
+   "TensorRT": "11.4.1.31",
+   "VPI": "4.1.6.0",
+   "Vulkan": "1.4.329",
+   "cuDNN": "9.20.0"
+  }
+ },
+ "cpu": {
+  "cpu": [
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 96.0,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 1.2,
+    "user": 2.8
+   },
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 98.5,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 0.45,
+    "user": 1.05
+   },
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 97.0,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 0.9,
+    "user": 2.1
+   },
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 99.0,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 0.3,
+    "user": 0.7
+   },
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 100.0,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 0.0,
+    "user": 0.0
+   },
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 95.5,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 1.35,
+    "user": 3.15
+   },
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 99.5,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 0.15,
+    "user": 0.35
+   },
+   {
+    "freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 800000
+    },
+    "governor": "schedutil",
+    "idle": 98.0,
+    "idle_state": {
+     "WFI": 0,
+     "c7": 0
+    },
+    "info_freq": {
+     "cur": 800000,
+     "max": 2000000,
+     "min": 100000
+    },
+    "model": "",
+    "nice": 0.0,
+    "online": true,
+    "system": 0.6,
+    "user": 1.4
+   }
+  ],
+  "total": {
+   "idle": 97.9,
+   "nice": 0.0,
+   "system": 0.6,
+   "user": 1.5
+  }
+ },
+ "disk": {
+  "available": 370.0,
+  "available_no_root": 350.0,
+  "total": 400.0,
+  "unit": "G",
+  "used": 30.0
+ },
+ "engine": {
+  "APE": {
+   "APE": {
+    "cur": 200000,
+    "online": true
+   }
+  },
+  "DLA0": {
+   "DLA0_CORE": {
+    "cur": 1600000,
+    "max": 1600000,
+    "min": 0,
+    "online": true
+   },
+   "DLA0_FALCON": {
+    "cur": 800000,
+    "max": 800000,
+    "min": 0,
+    "online": true
+   }
+  },
+  "DLA1": {
+   "DLA1_CORE": {
+    "cur": 1600000,
+    "max": 1600000,
+    "min": 0,
+    "online": true
+   },
+   "DLA1_FALCON": {
+    "cur": 800000,
+    "max": 800000,
+    "min": 0,
+    "online": true
+   }
+  },
+  "NVDEC": {
+   "NVDEC": {
+    "cur": 1000000,
+    "online": true
+   }
+  },
+  "NVENC": {
+   "NVENC": {
+    "cur": 1000000,
+    "online": true
+   }
+  },
+  "NVJPG": {
+   "NVJPG": {
+    "cur": 700000,
+    "online": true
+   },
+   "NVJPG1": {
+    "cur": 700000,
+    "online": true
+   }
+  },
+  "OFA": {
+   "OFA": {
+    "cur": 800000,
+    "online": true
+   }
+  },
+  "PVA0": {
+   "PVA0_CPU_AXI": {
+    "cur": 1000000,
+    "max": 1000000,
+    "min": 0,
+    "online": true
+   },
+   "PVA0_VPS": {
+    "cur": 1400000,
+    "max": 1400000,
+    "min": 0,
+    "online": true
+   }
+  },
+  "SE": {
+   "SE": {
+    "cur": 500000,
+    "online": true
+   }
+  },
+  "VIC": {
+   "VIC": {
+    "cur": 700000,
+    "online": true
+   }
+  }
+ },
+ "fan": {
+  "pwmfan": {
+   "control": "close_loop",
+   "governor": "cont",
+   "kickstart_pwm": 64,
+   "profile": "cool",
+   "pwm_enable": [
+    1
+   ],
+   "rpm": [
+    758
+   ],
+   "speed": [
+    17.647058823529413
+   ]
+  }
+ },
+ "gpu": {
+  "gpu": {
+   "freq": {
+    "GPC": [
+     300000,
+     300000
+    ],
+    "cur": 300000,
+    "governor": "nvhost_podgov",
+    "max": 1000000,
+    "min": 300000
+   },
+   "power_control": "auto",
+   "status": {
+    "3d_scaling": true,
+    "load": 20.4,
+    "railgate": true,
+    "tpc_pg_mask": false
+   },
+   "type": "integrated"
+  }
+ },
+ "jetson_clocks": false,
+ "memory": {
+  "EMC": {
+   "cur": 3000000,
+   "max": 3000000,
+   "min": 200000,
+   "online": true,
+   "override": 0,
+   "val": 0
+  },
+  "RAM": {
+   "available": 27500000,
+   "buffers": 100000,
+   "cached": 1900000,
+   "free": 26000000,
+   "lfb": 5000,
+   "shared": 0,
+   "shared_label": "Shared",
+   "tot": 30000000,
+   "used": 2000000
+  },
+  "SWAP": {
+   "cached": 0,
+   "table": {},
+   "tot": 4000000,
+   "used": 0
+  }
+ },
+ "nvpmodel": {
+  "id": 0,
+  "name": "MAXN"
+ },
+ "power": {
+  "rail": {
+   "VDD_CPU_GPU_CV": {
+    "avg": 750,
+    "crit": 32760,
+    "curr": 150,
+    "online": true,
+    "power": 750,
+    "status": "ok",
+    "type": "INA3221",
+    "volt": 5000,
+    "warn": 32760
+   },
+   "VDD_IN": {
+    "avg": 4500,
+    "crit": 32760,
+    "curr": 900,
+    "online": true,
+    "power": 4500,
+    "status": "ok",
+    "type": "INA3221",
+    "volt": 5000,
+    "warn": 32760
+   },
+   "VDD_SOC": {
+    "avg": 1250,
+    "crit": 32760,
+    "curr": 250,
+    "online": true,
+    "power": 1250,
+    "status": "ok",
+    "type": "INA3221",
+    "volt": 5000,
+    "warn": 32760
+   }
+  },
+  "tot": {
+   "avg": 6500,
+   "curr": 1300,
+   "power": 6500,
+   "volt": 5000
+  }
+ },
+ "temperature": {
+  "cpu": {
+   "online": true,
+   "temp": 45.0
+  },
+  "cv0": {
+   "online": false,
+   "temp": -256
+  },
+  "cv1": {
+   "online": false,
+   "temp": -256
+  },
+  "cv2": {
+   "online": false,
+   "temp": -256
+  },
+  "gpu": {
+   "online": true,
+   "temp": 41.5
+  },
+  "nvme Composite": {
+   "online": true,
+   "temp": 40.0
+  },
+  "nvme Sensor 1": {
+   "online": true,
+   "temp": 40.0
+  },
+  "nvme Sensor 2": {
+   "online": true,
+   "temp": 50.0
+  },
+  "soc0": {
+   "online": true,
+   "temp": 42.0
+  },
+  "soc1": {
+   "online": true,
+   "temp": 42.5
+  },
+  "soc2": {
+   "online": true,
+   "temp": 43.0
+  },
+  "tj": {
+   "online": true,
+   "temp": 45.5
+  }
+ },
+ "uptime": 5000.0
+}

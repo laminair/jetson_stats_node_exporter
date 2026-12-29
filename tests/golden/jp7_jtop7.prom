@@ -1,0 +1,214 @@
+# HELP jetson_up 1 if fresh data from the jtop service is available
+# TYPE jetson_up gauge
+jetson_up 1.0
+# HELP jetson_info Jetson board and software release
+# TYPE jetson_info gauge
+jetson_info{cuda_arch="8.7",jetpack="7.2.2",l4t="39.2.2",model="NVIDIA Jetson (test fixture)",module="NVIDIA Jetson module (test fixture)",soc="tegra234"} 1.0
+# HELP jetson_library_info Installed NVIDIA library versions
+# TYPE jetson_library_info gauge
+jetson_library_info{library="CUDA",version="13.2.86"} 1.0
+jetson_library_info{library="OpenCV",version="4.8.0"} 1.0
+jetson_library_info{library="TensorRT",version="11.4.1.31"} 1.0
+jetson_library_info{library="VPI",version="4.1.6.0"} 1.0
+jetson_library_info{library="Vulkan",version="1.4.329"} 1.0
+jetson_library_info{library="cuDNN",version="9.20.0"} 1.0
+# HELP jetson_cpu_online 1 if the CPU core is online
+# TYPE jetson_cpu_online gauge
+jetson_cpu_online{cpu="0"} 1.0
+jetson_cpu_online{cpu="1"} 1.0
+jetson_cpu_online{cpu="2"} 1.0
+jetson_cpu_online{cpu="3"} 1.0
+jetson_cpu_online{cpu="4"} 1.0
+jetson_cpu_online{cpu="5"} 1.0
+jetson_cpu_online{cpu="6"} 1.0
+jetson_cpu_online{cpu="7"} 1.0
+# HELP jetson_cpu_load_ratio CPU core load (0-1, 1 - idle)
+# TYPE jetson_cpu_load_ratio gauge
+jetson_cpu_load_ratio{cpu="0"} 0.04
+jetson_cpu_load_ratio{cpu="1"} 0.015
+jetson_cpu_load_ratio{cpu="2"} 0.03
+jetson_cpu_load_ratio{cpu="3"} 0.01
+jetson_cpu_load_ratio{cpu="4"} 0.0
+jetson_cpu_load_ratio{cpu="5"} 0.045
+jetson_cpu_load_ratio{cpu="6"} 0.005
+jetson_cpu_load_ratio{cpu="7"} 0.02
+# HELP jetson_cpu_frequency_hertz Current CPU core clock
+# TYPE jetson_cpu_frequency_hertz gauge
+jetson_cpu_frequency_hertz{cpu="0"} 8e+08
+jetson_cpu_frequency_hertz{cpu="1"} 8e+08
+jetson_cpu_frequency_hertz{cpu="2"} 8e+08
+jetson_cpu_frequency_hertz{cpu="3"} 8e+08
+jetson_cpu_frequency_hertz{cpu="4"} 8e+08
+jetson_cpu_frequency_hertz{cpu="5"} 8e+08
+jetson_cpu_frequency_hertz{cpu="6"} 8e+08
+jetson_cpu_frequency_hertz{cpu="7"} 8e+08
+# HELP jetson_cpu_frequency_min_hertz Minimum CPU core clock (governor limit)
+# TYPE jetson_cpu_frequency_min_hertz gauge
+jetson_cpu_frequency_min_hertz{cpu="0"} 8e+08
+jetson_cpu_frequency_min_hertz{cpu="1"} 8e+08
+jetson_cpu_frequency_min_hertz{cpu="2"} 8e+08
+jetson_cpu_frequency_min_hertz{cpu="3"} 8e+08
+jetson_cpu_frequency_min_hertz{cpu="4"} 8e+08
+jetson_cpu_frequency_min_hertz{cpu="5"} 8e+08
+jetson_cpu_frequency_min_hertz{cpu="6"} 8e+08
+jetson_cpu_frequency_min_hertz{cpu="7"} 8e+08
+# HELP jetson_cpu_frequency_max_hertz Maximum CPU core clock (governor limit)
+# TYPE jetson_cpu_frequency_max_hertz gauge
+jetson_cpu_frequency_max_hertz{cpu="0"} 2e+09
+jetson_cpu_frequency_max_hertz{cpu="1"} 2e+09
+jetson_cpu_frequency_max_hertz{cpu="2"} 2e+09
+jetson_cpu_frequency_max_hertz{cpu="3"} 2e+09
+jetson_cpu_frequency_max_hertz{cpu="4"} 2e+09
+jetson_cpu_frequency_max_hertz{cpu="5"} 2e+09
+jetson_cpu_frequency_max_hertz{cpu="6"} 2e+09
+jetson_cpu_frequency_max_hertz{cpu="7"} 2e+09
+# HELP jetson_gpu_load_ratio GPU load (0-1)
+# TYPE jetson_gpu_load_ratio gauge
+jetson_gpu_load_ratio{gpu="gpu"} 0.204
+# HELP jetson_gpu_frequency_hertz Current GPU clock
+# TYPE jetson_gpu_frequency_hertz gauge
+jetson_gpu_frequency_hertz{gpu="gpu"} 3e+08
+# HELP jetson_gpu_frequency_min_hertz Minimum GPU clock
+# TYPE jetson_gpu_frequency_min_hertz gauge
+jetson_gpu_frequency_min_hertz{gpu="gpu"} 3e+08
+# HELP jetson_gpu_frequency_max_hertz Maximum GPU clock
+# TYPE jetson_gpu_frequency_max_hertz gauge
+jetson_gpu_frequency_max_hertz{gpu="gpu"} 1e+09
+# HELP jetson_gpu_railgated 1 if the GPU is power-gated (idle, switched off)
+# TYPE jetson_gpu_railgated gauge
+jetson_gpu_railgated{gpu="gpu"} 1.0
+# HELP jetson_memory_ram_total_bytes RAM total (jtop)
+# TYPE jetson_memory_ram_total_bytes gauge
+jetson_memory_ram_total_bytes 3.072e+10
+# HELP jetson_memory_ram_used_bytes RAM used (jtop)
+# TYPE jetson_memory_ram_used_bytes gauge
+jetson_memory_ram_used_bytes 2.048e+09
+# HELP jetson_memory_ram_free_bytes RAM free (jtop)
+# TYPE jetson_memory_ram_free_bytes gauge
+jetson_memory_ram_free_bytes 2.6624e+10
+# HELP jetson_memory_ram_available_bytes RAM available (jtop)
+# TYPE jetson_memory_ram_available_bytes gauge
+jetson_memory_ram_available_bytes 2.816e+10
+# HELP jetson_memory_ram_buffers_bytes RAM buffers (jtop)
+# TYPE jetson_memory_ram_buffers_bytes gauge
+jetson_memory_ram_buffers_bytes 1.024e+08
+# HELP jetson_memory_ram_cached_bytes RAM cached (jtop)
+# TYPE jetson_memory_ram_cached_bytes gauge
+jetson_memory_ram_cached_bytes 1.9456e+09
+# HELP jetson_memory_swap_total_bytes Swap total (jtop)
+# TYPE jetson_memory_swap_total_bytes gauge
+jetson_memory_swap_total_bytes 4.096e+09
+# HELP jetson_memory_swap_used_bytes Swap used (jtop)
+# TYPE jetson_memory_swap_used_bytes gauge
+jetson_memory_swap_used_bytes 0.0
+# HELP jetson_memory_swap_cached_bytes Swap cached (jtop)
+# TYPE jetson_memory_swap_cached_bytes gauge
+jetson_memory_swap_cached_bytes 0.0
+# HELP jetson_memory_gpu_bytes Memory allocated by the GPU / NvMap (jtop 'shared'), part of RAM used
+# TYPE jetson_memory_gpu_bytes gauge
+jetson_memory_gpu_bytes 0.0
+# HELP jetson_memory_largest_free_block_bytes Largest free contiguous memory block (jtop 'lfb')
+# TYPE jetson_memory_largest_free_block_bytes gauge
+jetson_memory_largest_free_block_bytes 2.097152e+10
+# HELP jetson_emc_frequency_hertz Current memory controller (EMC) clock
+# TYPE jetson_emc_frequency_hertz gauge
+jetson_emc_frequency_hertz 3e+09
+# HELP jetson_emc_frequency_max_hertz Maximum memory controller (EMC) clock
+# TYPE jetson_emc_frequency_max_hertz gauge
+jetson_emc_frequency_max_hertz 3e+09
+# HELP jetson_emc_load_ratio Memory controller (EMC) load (0-1)
+# TYPE jetson_emc_load_ratio gauge
+jetson_emc_load_ratio 0.0
+# HELP jetson_engine_online 1 if the accelerator engine is powered
+# TYPE jetson_engine_online gauge
+jetson_engine_online{engine="APE",group="APE"} 1.0
+jetson_engine_online{engine="DLA0_CORE",group="DLA0"} 1.0
+jetson_engine_online{engine="DLA0_FALCON",group="DLA0"} 1.0
+jetson_engine_online{engine="DLA1_CORE",group="DLA1"} 1.0
+jetson_engine_online{engine="DLA1_FALCON",group="DLA1"} 1.0
+jetson_engine_online{engine="NVDEC",group="NVDEC"} 1.0
+jetson_engine_online{engine="NVENC",group="NVENC"} 1.0
+jetson_engine_online{engine="NVJPG",group="NVJPG"} 1.0
+jetson_engine_online{engine="NVJPG1",group="NVJPG"} 1.0
+jetson_engine_online{engine="OFA",group="OFA"} 1.0
+jetson_engine_online{engine="PVA0_CPU_AXI",group="PVA0"} 1.0
+jetson_engine_online{engine="PVA0_VPS",group="PVA0"} 1.0
+jetson_engine_online{engine="SE",group="SE"} 1.0
+jetson_engine_online{engine="VIC",group="VIC"} 1.0
+# HELP jetson_engine_frequency_hertz Current clock of the accelerator engine
+# TYPE jetson_engine_frequency_hertz gauge
+jetson_engine_frequency_hertz{engine="APE",group="APE"} 2e+08
+jetson_engine_frequency_hertz{engine="DLA0_CORE",group="DLA0"} 1.6e+09
+jetson_engine_frequency_hertz{engine="DLA0_FALCON",group="DLA0"} 8e+08
+jetson_engine_frequency_hertz{engine="DLA1_CORE",group="DLA1"} 1.6e+09
+jetson_engine_frequency_hertz{engine="DLA1_FALCON",group="DLA1"} 8e+08
+jetson_engine_frequency_hertz{engine="NVDEC",group="NVDEC"} 1e+09
+jetson_engine_frequency_hertz{engine="NVENC",group="NVENC"} 1e+09
+jetson_engine_frequency_hertz{engine="NVJPG",group="NVJPG"} 7e+08
+jetson_engine_frequency_hertz{engine="NVJPG1",group="NVJPG"} 7e+08
+jetson_engine_frequency_hertz{engine="OFA",group="OFA"} 8e+08
+jetson_engine_frequency_hertz{engine="PVA0_CPU_AXI",group="PVA0"} 1e+09
+jetson_engine_frequency_hertz{engine="PVA0_VPS",group="PVA0"} 1.4e+09
+jetson_engine_frequency_hertz{engine="SE",group="SE"} 5e+08
+jetson_engine_frequency_hertz{engine="VIC",group="VIC"} 7e+08
+# HELP jetson_rail_power_watts Power of the rail
+# TYPE jetson_rail_power_watts gauge
+jetson_rail_power_watts{rail="VDD_CPU_GPU_CV"} 0.75
+jetson_rail_power_watts{rail="VDD_IN"} 4.5
+jetson_rail_power_watts{rail="VDD_SOC"} 1.25
+# HELP jetson_rail_power_average_watts Average power of the rail (jtop)
+# TYPE jetson_rail_power_average_watts gauge
+jetson_rail_power_average_watts{rail="VDD_CPU_GPU_CV"} 0.75
+jetson_rail_power_average_watts{rail="VDD_IN"} 4.5
+jetson_rail_power_average_watts{rail="VDD_SOC"} 1.25
+# HELP jetson_rail_voltage_volts Voltage of the rail
+# TYPE jetson_rail_voltage_volts gauge
+jetson_rail_voltage_volts{rail="VDD_CPU_GPU_CV"} 5.0
+jetson_rail_voltage_volts{rail="VDD_IN"} 5.0
+jetson_rail_voltage_volts{rail="VDD_SOC"} 5.0
+# HELP jetson_rail_current_amperes Current of the rail
+# TYPE jetson_rail_current_amperes gauge
+jetson_rail_current_amperes{rail="VDD_CPU_GPU_CV"} 0.15
+jetson_rail_current_amperes{rail="VDD_IN"} 0.9
+jetson_rail_current_amperes{rail="VDD_SOC"} 0.25
+# HELP jetson_power_total_watts Total board power (jtop)
+# TYPE jetson_power_total_watts gauge
+jetson_power_total_watts 6.5
+# HELP jetson_power_total_average_watts Average total board power (jtop)
+# TYPE jetson_power_total_average_watts gauge
+jetson_power_total_average_watts 6.5
+# HELP jetson_temperature_celsius Temperature reported by jtop
+# TYPE jetson_temperature_celsius gauge
+jetson_temperature_celsius{sensor="cpu"} 45.0
+jetson_temperature_celsius{sensor="gpu"} 41.5
+jetson_temperature_celsius{sensor="nvme Composite"} 40.0
+jetson_temperature_celsius{sensor="nvme Sensor 1"} 40.0
+jetson_temperature_celsius{sensor="nvme Sensor 2"} 50.0
+jetson_temperature_celsius{sensor="soc0"} 42.0
+jetson_temperature_celsius{sensor="soc1"} 42.5
+jetson_temperature_celsius{sensor="soc2"} 43.0
+jetson_temperature_celsius{sensor="tj"} 45.5
+# HELP jetson_fan_speed_ratio Fan speed (PWM, 0-1)
+# TYPE jetson_fan_speed_ratio gauge
+jetson_fan_speed_ratio{fan="pwmfan",index="0"} 0.17647058823529413
+# HELP jetson_fan_rpm Fan speed in rotations per minute
+# TYPE jetson_fan_rpm gauge
+jetson_fan_rpm{fan="pwmfan",index="0"} 758.0
+# HELP jetson_disk_root_total_bytes Size of the root filesystem
+# TYPE jetson_disk_root_total_bytes gauge
+jetson_disk_root_total_bytes 4.294967296e+11
+# HELP jetson_disk_root_used_bytes Used space on the root filesystem
+# TYPE jetson_disk_root_used_bytes gauge
+jetson_disk_root_used_bytes 3.221225472e+10
+# HELP jetson_disk_root_available_bytes Free space on the root filesystem for unprivileged users
+# TYPE jetson_disk_root_available_bytes gauge
+jetson_disk_root_available_bytes 3.758096384e+11
+# HELP jetson_power_mode Active nvpmodel power mode (value = mode id)
+# TYPE jetson_power_mode gauge
+jetson_power_mode{mode="MAXN"} 0.0
+# HELP jetson_clocks_enabled 1 if jetson_clocks pins the clocks at maximum
+# TYPE jetson_clocks_enabled gauge
+jetson_clocks_enabled 0.0
+# HELP jetson_uptime_seconds Uptime reported by jtop
+# TYPE jetson_uptime_seconds gauge
+jetson_uptime_seconds 5000.0

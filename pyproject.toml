@@ -1,24 +1,88 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "jetson-stats-node-exporter"
-version = "0.1.3"
-description = "Prometheus Node Exporter for Nvidia Jetson Devices running Jetson Stats (now including AGX Orin with JetPack 6.0)"
+version = "1.0.0"
+description = "Prometheus exporter for NVIDIA Jetson devices (JetPack 6 and 7) based on jetson-stats (jtop)"
 readme = "README.md"
-authors = [{ name = "Herbert Woisetschläger", email = "herbert.woisetschlaeger@tum.de"}]
-
+authors = [{ name = "Herbert Woisetschläger", email = "herbert.woisetschlaeger@tum.de" }]
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
-    "jetson-stats==4.3.2",
-    "schedule==0.6.0",
-    "prometheus-client==0.21.1",
-    "psutil",
+    # Not pinned: the jtop client must have the same version as the jtop service on the
+    # device (jtop refuses to connect otherwise). JetPack 7 needs 7.2.2 or newer.
+    "jetson-stats>=4.3.2",
+    "prometheus-client>=0.21",
 ]
-
-classifiers=[
-    "License :: OSI Approved :: GNU Affero General Public License v3",
+keywords = ["jetson", "nvidia", "prometheus", "exporter", "jtop", "jetpack", "monitoring"]
+classifiers = [
     "Programming Language :: Python :: 3",
-    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
     "Environment :: GPU :: NVIDIA CUDA",
-    "Topic :: System :: Monitoring"
+    "Operating System :: POSIX :: Linux",
+    "Topic :: System :: Monitoring",
 ]
+
+[project.urls]
+Homepage = "https://github.com/laminair/jetson_stats_node_exporter"
+Issues = "https://github.com/laminair/jetson_stats_node_exporter/issues"
+Changelog = "https://github.com/laminair/jetson_stats_node_exporter/blob/master/CHANGELOG.md"
+
+[project.scripts]
+jetson-stats-node-exporter = "jetson_stats_node_exporter.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=6",
+    "psutil",        # only for the 0.1.3 reference exporter (tests/reference)
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.setuptools]
+packages = ["jetson_stats_node_exporter"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# tests/fakes first: "import jtop" resolves to the fake client in-process
+pythonpath = ["tests/fakes", "tests"]
+markers = [
+    "integration: starts the exporter as a process and scrapes it over HTTP",
+    "docker: builds on a Docker image given in JSNE_IMAGE (skipped without it)",
+]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["jetson_stats_node_exporter"]
+branch = true
+patch = ["subprocess"]   # also measure the exporter processes of the integration tests
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["tests/reference"]   # 0.1.3 code, kept unchanged
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["jetson_stats_node_exporter"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
