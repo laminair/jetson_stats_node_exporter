@@ -3,6 +3,7 @@
 0.1.x closed the jtop client after the first sample and served that reading forever
 (frozen values, and issue #29's permanent -256): the source must keep reading."""
 
+import json
 import os
 import time
 
@@ -10,7 +11,7 @@ import jtop as fake  # tests/fakes/jtop, see pyproject [tool.pytest.ini_options]
 import pytest
 from helpers import FIXTURE_FILES, load
 
-from jetson_stats_node_exporter.source import JtopSource, disk_usage, take_snapshot
+from jetson_stats_node_exporter.source import JtopSource, disk_usage, jetpack_version, take_snapshot
 
 
 def wait_for(cond, timeout=5.0):
@@ -135,3 +136,73 @@ def test_other_errors_log_no_permission_hint(fake_jtop, caplog):
         JtopSource(interval=0.5, retry=0.05).start()
         assert wait_for(lambda: "jtop connection failed" in caplog.text)
     assert "--group-add" not in caplog.text
+
+
+def write_dpkg_status(rootfs, *paragraphs):
+    path = rootfs / "var/lib/dpkg/status"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(paragraphs))
+    return path
+
+
+NV_JETPACK_6 = (
+    "Package: nvidia-jetpack\nStatus: install ok installed\nPriority: standard\n"
+    "Architecture: arm64\nVersion: 6.2.1+b38\nDescription: NVIDIA Jetpack Meta Package\n"
+    " continuation line\n"
+)
+OTHER = "Package: zlib1g\nStatus: install ok installed\nVersion: 1:1.2.11.dfsg-2ubuntu9.2\n"
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [("6.2.1+b38", "6.2.1"), ("7.2.2-b56", "7.2.2"), ("6.0", "6.0"), ("garbage", "")],
+)
+def test_jetpack_version_from_dpkg(tmp_path, version, expected):
+    write_dpkg_status(tmp_path, OTHER, NV_JETPACK_6.replace("6.2.1+b38", version))
+    assert jetpack_version(str(tmp_path)) == expected
+
+
+def test_jetpack_version_last_paragraph_without_trailing_newline(tmp_path):
+    write_dpkg_status(tmp_path, OTHER, NV_JETPACK_6.rstrip("\n"))
+    assert jetpack_version(str(tmp_path)) == "6.2.1"
+
+
+def test_jetpack_version_ignores_removed_package(tmp_path):
+    removed = NV_JETPACK_6.replace("install ok installed", "deinstall ok config-files")
+    write_dpkg_status(tmp_path, removed, OTHER)
+    assert jetpack_version(str(tmp_path)) == ""
+
+
+def test_jetpack_version_without_dpkg(tmp_path):
+    assert jetpack_version(str(tmp_path)) == ""  # not Debian-based, or the host / is not mounted
+
+
+def test_jetpack_version_rereads_after_change(tmp_path):
+    path = write_dpkg_status(tmp_path, NV_JETPACK_6)
+    assert jetpack_version(str(tmp_path)) == "6.2.1"
+    path.write_text(NV_JETPACK_6.replace("6.2.1+b38", "6.2.2+b10"))
+    os.utime(path, (time.time() + 10, time.time() + 10))
+    assert jetpack_version(str(tmp_path)) == "6.2.2"
+
+
+@pytest.mark.parametrize("fixture", sorted(FIXTURE_FILES))
+def test_take_snapshot_fills_empty_jetpack_from_dpkg(fake_jtop, fixture, tmp_path, monkeypatch):
+    # jetson-stats 4.3.2 does not know L4T 36.4.x and reports Jetpack ""
+    write_dpkg_status(tmp_path, NV_JETPACK_6)
+    snapshot = load(fixture)
+    snapshot["board"]["hardware"]["Jetpack"] = ""
+    modified = tmp_path / "fixture.json"
+    modified.write_text(json.dumps(snapshot))
+    fake_jtop(fixture)
+    monkeypatch.setenv("FAKE_JTOP_FIXTURE", str(modified))
+    with fake.jtop() as client:
+        assert take_snapshot(client, rootfs=str(tmp_path))["board"]["hardware"]["Jetpack"] == "6.2.1"
+
+
+@pytest.mark.parametrize("fixture", sorted(FIXTURE_FILES))
+def test_take_snapshot_keeps_jetpack_from_jtop(fake_jtop, fixture, tmp_path):
+    write_dpkg_status(tmp_path, NV_JETPACK_6.replace("6.2.1+b38", "1.0"))
+    fake_jtop(fixture)
+    with fake.jtop() as client:
+        jetpack = take_snapshot(client, rootfs=str(tmp_path))["board"]["hardware"]["Jetpack"]
+    assert jetpack == load(fixture)["board"]["hardware"]["Jetpack"]
