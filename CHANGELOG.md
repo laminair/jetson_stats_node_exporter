@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
 ### Added
 - Grafana dashboard template `dashboards/jetson.json` (this exporter plus node_exporter;
