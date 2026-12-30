@@ -8,7 +8,7 @@ engines, power rails, temperatures, fan, root disk, power mode and release infor
 | JetPack | L4T | Ubuntu | jetson-stats | Status |
 |---|---|---|---|---|
 | 7.x | R38, R39 | 24.04 | 7.2.2 or newer | supported, tested on hardware with JetPack 7.2.2 |
-| 6.x | R36 | 22.04 | 4.3.2 (usual) or 7.x | supported; compatibility with jetson-stats 4.3.2 checked in CI |
+| 6.x | R36 | 22.04 | 4.3.2 (usual) or 7.x | supported, tested on hardware with JetPack 6.2.1 and jetson-stats 4.3.2 |
 | 5.x and older | R35 | 20.04 | | not supported by 1.x (Python 3.8); use 0.0.6 |
 
 It runs well on its own. If you also run the official
@@ -40,7 +40,9 @@ sudo pip3 install jetson-stats-node-exporter
 ### JetPack 7 (and JetPack 6): in a virtual environment
 
 Ubuntu 24.04 (JetPack 7) does not allow `pip install` into the system Python. Use a
-virtual environment and pin jetson-stats to the version of the jtop service:
+virtual environment and pin jetson-stats to the version of the jtop service. On JetPack 6
+(Ubuntu 22.04), install the venv module first: `sudo apt install python3-venv` (without
+it, `python3 -m venv` fails with "ensurepip is not available").
 
 ```bash
 sudo python3 -m venv /opt/jetson-stats-node-exporter
@@ -214,7 +216,7 @@ All values in base units: hertz, bytes, watts, volts, amperes, seconds, ratios 0
 | Metric | Labels | Meaning |
 |---|---|---|
 | `jetson_up` | | 1 if a fresh jtop reading is available (always present) |
-| `jetson_info` | model, module, soc, cuda_arch, l4t, jetpack | board and release (value 1) |
+| `jetson_info` | model, module, soc, cuda_arch, l4t, jetpack | board and release (value 1). `jetpack` comes from jtop; where jtop leaves it empty (jetson-stats 4.3.2 does not know L4T 36.4.x), from the installed `nvidia-jetpack` package |
 | `jetson_library_info` | library, version | CUDA, cuDNN, TensorRT, VPI, OpenCV |
 | `jetson_cpu_online` | cpu | 1 if the core is online |
 | `jetson_cpu_load_ratio` | cpu | core load |

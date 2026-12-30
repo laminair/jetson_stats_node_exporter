@@ -8,6 +8,14 @@
 
 ### Changed
 - README: alert example no longer names a module family.
+- README: JetPack 6 needs `python3-venv` for the virtual environment install; JetPack 6
+  is now tested on hardware (6.2.1 with jetson-stats 4.3.2).
+
+### Fixed
+- `jetson_info{jetpack}` was empty with jetson-stats 4.3.2 on L4T 36.4.x (its release
+  table ends earlier). The exporter now falls back to the version of the installed
+  `nvidia-jetpack` package (from the dpkg database under `--rootfs`, so it also works in
+  the container).
 
 ## 1.0.1
 
